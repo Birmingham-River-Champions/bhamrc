@@ -12,7 +12,7 @@
 #' @param height Popup plot height in pixels.
 #' @return A Leaflet popup graph widget.
 #' @importFrom ggplot2 aes element_text geom_point ggplot ggtitle
-#' scale_fill_manual scale_x_date scale_y_continuous theme theme_minimal xlab ylab
+#' @importFrom ggplot2 scale_fill_manual scale_x_date scale_y_continuous theme theme_minimal xlab ylab
 #' @importFrom RColorBrewer brewer.pal
 #' @importFrom stringr str_wrap
 #' @importFrom leafpop popupGraph
