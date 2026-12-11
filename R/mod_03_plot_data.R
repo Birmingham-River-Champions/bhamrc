@@ -101,7 +101,7 @@ mod_03_plot_data_ui <- function(id) {
       # Map: Use a separate class for the Leaflet map
       div(
         class = "leaflet-map-container",
-        leaflet::leafletOutput(ns("map"))
+        leaflet::leafletOutput(ns("map"), height = "100%")
       ),
       div(
         id = "attribution-statement",
@@ -113,11 +113,6 @@ mod_03_plot_data_ui <- function(id) {
           ),
           style = "text-align:right;font-size: 90%;"
         )
-      ),
-      # ggplot output: Use a separate class for the ggplot popups
-      div(
-        class = "ggplot-container",
-        plotOutput(ns("ggplot"))
       )
     )
   )
@@ -140,16 +135,27 @@ mod_03_plot_data_server <- function(id) {
       leaflet(
         options = leafletOptions(
           zoomControl = FALSE,
-          attributionControl = FALSE
+          attributionControl = FALSE,
+          zoomSnap = 0.5
         )
       ) |>
         htmlwidgets::onRender(
           "function(el, x) {
-          L.control.zoom({ position: 'bottomright' }).addTo(this)
+          L.control.zoom({ position: 'bottomright' }).addTo(this);
+          var popup = null;
+          this.on('popupopen', function(event) { popup = event.popup; });
+          this.on('popupclose', function(event) {
+            if (popup === event.popup) popup = null;
+          });
+          this.on('resize', function() {
+            if (popup && popup.options.className === 'plot-popup') {
+              popup.update();
+            }
+          });
       }"
         ) |>
         addProviderTiles(providers$OpenStreetMap) |>
-        setView(lng = -1.83, lat = 52.45, zoom = 10) |>
+        setView(lng = -1.82, lat = 52.455, zoom = 10.5) |>
         addPolygonsAndLines(zoomLevel = 10) # Add polygons and lines at initial zoom level
     })
     # Reactive expressions to capture user selections
@@ -159,13 +165,13 @@ mod_03_plot_data_server <- function(id) {
     selected_other_species <- reactive(input$otherSpecies)
     selected_invasive_type <- reactive(input$invasiveType)
     selected_reading_type <- reactive(input$readingType)
-    screen_width <- reactive(input$screen_width)
 
     # Update the map with appropriate data
     updateMap <- function(input, output, session) {
       mapProxy <- leafletProxy("map")
 
       mapProxy |>
+        leaflet::clearPopups() |>
         clearMapLayers()
 
       if (selected_metric() == "Urban Riverfly") {
@@ -174,7 +180,7 @@ mod_03_plot_data_server <- function(id) {
             addARMIMarkers(
               map_data = riverflyARMIMap,
               popup_data = Riverfly_ARMI_Popups,
-              screen_width = screen_width()
+              screen_width = NULL
             ) |>
             showGroup("ARMI points")
         } else if (selected_riverfly() == "Urban Riverfly species") {
@@ -192,7 +198,7 @@ mod_03_plot_data_server <- function(id) {
               popup_data = riverfly_species_popups,
               map_data = Riverfly_Species_Plot_Recent[[selectedTaxa]],
               selectedTaxa,
-              screen_width()
+              screen_width = NULL
             ) |>
             showGroup("Riverfly points")
         } else if (selected_riverfly() == "Other species") {
@@ -235,26 +241,12 @@ mod_03_plot_data_server <- function(id) {
             wq_data = wq_data,
             wq_data_recent = wq_Recent_Map,
             metric = selected_reading_type(),
-            screen_width = screen_width()
+            screen_width = NULL
           )
 
         mapProxy |>
           showGroup("Water Quality points")
       }
-      # mapProxy |>
-      #   addLayersControl(
-      #     overlayGroups = c(
-      #       "Riverfly points",
-      #       "Invasive points",
-      #       "Other spp points",
-      #       "ARMI points",
-      #       "Water Quality points"
-      #     ),
-      #     options = layersControlOptions(
-      #       collapsed = FALSE,
-      #       position = "topright"
-      #     )
-      #   )
     }
 
     observeEvent(
@@ -270,6 +262,109 @@ mod_03_plot_data_server <- function(id) {
       },
       {
         updateMap(input, output, session)
+      },
+      ignoreInit = TRUE
+    )
+
+    observeEvent(
+      input$map_marker_click,
+      {
+        req(
+          selected_metric() == "Urban Riverfly",
+          selected_riverfly() %in% c("ARMI", "Urban Riverfly species")
+        )
+        click <- input$map_marker_click
+        is_armi <- selected_riverfly() == "ARMI"
+        selected_taxa <- if (is_armi) {
+          ""
+        } else {
+          names(which(riverfly_spp_bw == selected_riverfly_species()))
+        }
+        req(length(selected_taxa) == 1L)
+        marker_type <- if (is_armi) "ARMI" else "species"
+        map_points <- if (is_armi) {
+          riverflyARMIMap
+        } else {
+          points <- Riverfly_Species_Plot_Recent[[selected_taxa]]
+          if (!is.null(points)) tidyr::drop_na(points) else NULL
+        }
+        selected_marker <- tryCatch(
+          match_map_marker(click, map_points, marker_type, selected_taxa),
+          error = function(e) {
+            leafletProxy("map") |> leaflet::clearPopups()
+            showNotification(conditionMessage(e), type = "error")
+            NULL
+          }
+        )
+        req(!is.null(selected_marker))
+        site_id <- selected_marker$sampling_site[[1]]
+        plot_data <- if (is_armi) {
+          Riverfly_ARMI_Popups[[site_id]]
+        } else {
+          Riverfly_Species_Plot[[paste0(selected_taxa, ".", site_id)]]
+        }
+        if (!is.null(plot_data)) {
+          plot_data <- preferred_map_plot_data(plot_data, selected_marker)
+        }
+        if (is.null(plot_data) || nrow(plot_data) == 0) {
+          leafletProxy("map") |> leaflet::clearPopups()
+          showNotification(
+            "No plot data matches the selected site, organisation and coordinates.",
+            type = "error"
+          )
+          return()
+        }
+
+        date_range <- range(plot_data$survey_date, na.rm = TRUE)
+        req(all(is.finite(as.numeric(date_range))))
+        if (diff(date_range) == 0) {
+          date_range <- date_range + c(-15, 15)
+        }
+
+        organisation <- format_sampling_organisations(plot_data$organisation)
+
+        if (is_armi) {
+          plot_label <- "ARMI score"
+          breaks <- filter(plot_breaks, reading_type == "ARMI") |>
+            select(bin_breaks) |>
+            unlist()
+          make_popup <- make_armi_popup
+        } else {
+          # Missing abundance denotes a negative observation.
+          plot_data <- plot_data |>
+            dplyr::mutate(abundance = tidyr::replace_na(abundance, 0))
+          taxa_common_name <- gsub(
+            "\\s*\\([^\\)]+\\)", "", riverfly_spp_bw[[selected_taxa]]
+          )
+          if (taxa_common_name == "Flat-bodied stone clinger mayfly") {
+            taxa_common_name <- "Stone clinger mayfly"
+          }
+          plot_label <- paste(taxa_common_name, "numbers")
+          breaks <- c(-Inf, 0:4)
+          make_popup <- make_riverflySpecies_popup
+        }
+
+        popup <- make_popup(
+          row_data = plot_data,
+          breaks_vector = breaks,
+          date_range = date_range,
+          title_text = paste0(
+            plot_label, " at ", site_id, ". Sampled by ", organisation, "."
+          ),
+          title_wrap_width = 75,
+          width = 600,
+          height = 350
+        )
+
+        leafletProxy("map") |>
+          leaflet::clearPopups() |>
+          leaflet::addPopups(
+            lng = click$lng, lat = click$lat, popup = popup,
+            options = leaflet::popupOptions(
+              maxWidth = 10000,
+              className = "plot-popup"
+            )
+          )
       },
       ignoreInit = TRUE
     )

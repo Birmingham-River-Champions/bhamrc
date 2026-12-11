@@ -12,6 +12,7 @@ Description: Birmingham River Champions is a package containing a Shiny applicat
   from Birmingham waterways.
 License: MIT + file LICENSE
 Imports: 
+    base64enc,
     bslib,
     config,
     DBI,
@@ -22,6 +23,7 @@ Imports:
     googlesheets4,
     hms,
     htmlwidgets,
+    jsonlite,
     leaflet,
     leafpop,
     lubridate,
@@ -35,6 +37,7 @@ Imports:
     shiny,
     shinyjs,
     stringr,
+    svglite,
     tidyr,
     writexl,
     yaml
