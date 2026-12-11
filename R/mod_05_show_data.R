@@ -19,21 +19,6 @@ mod_05_show_data_ui <- function(id) {
     ),
     mainPanel(
       width = 9,
-      tags$style(HTML(
-        "
-        .hide-dt-search .dataTables_filter {
-          display: none !important;
-        }
-        .hide-dt-search .dataTables_wrapper > .row:first-child {
-          margin: 0 !important;
-          padding: 0 !important;
-          min-height: 0 !important;
-        }
-        .hide-dt-search table.dataTable th {
-          white-space: nowrap;
-        }
-        "
-      )),
       div(
         class = "hide-dt-search",
         DT::DTOutput(ns("entries"))

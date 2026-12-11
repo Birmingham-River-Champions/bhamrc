@@ -643,3 +643,15 @@
   background: #2196f3 !important;
   color: white !important;
 }
+
+.hide-dt-search .dataTables_filter {
+  display: none !important;
+}
+.hide-dt-search .dataTables_wrapper > .row:first-child {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.hide-dt-search table.dataTable th {
+  white-space: nowrap;
+}
