@@ -23,6 +23,7 @@ Imports:
     googlesheets4,
     hms,
     htmlwidgets,
+    jsonlite,
     leaflet,
     leafpop,
     lubridate,

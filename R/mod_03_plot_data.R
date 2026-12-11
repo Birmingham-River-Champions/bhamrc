@@ -304,7 +304,7 @@ mod_03_plot_data_server <- function(id) {
           Riverfly_Species_Plot[[paste0(selected_taxa, ".", site_id)]]
         }
         if (!is.null(plot_data)) {
-          plot_data <- marker_observations(plot_data, selected_marker)
+          plot_data <- preferred_map_plot_data(plot_data, selected_marker)
         }
         if (is.null(plot_data) || nrow(plot_data) == 0) {
           leafletProxy("map") |> leaflet::clearPopups()
@@ -321,13 +321,7 @@ mod_03_plot_data_server <- function(id) {
           date_range <- date_range + c(-15, 15)
         }
 
-        organisation <- selected_marker$organisation[[1]]
-        if (!organisation %in% c(
-          "Hall Green's Keepin' It Clean",
-          "Birmingham Conservation Society"
-        )) {
-          organisation <- paste("the", organisation)
-        }
+        organisation <- format_sampling_organisations(plot_data$organisation)
 
         if (is_armi) {
           plot_label <- "ARMI score"
