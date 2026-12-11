@@ -3,8 +3,7 @@
 #' @param map_data A data frame containing the site-averaged recent ARMI data to be plotted on the map.
 #' @param popup_data Retained for compatibility; plots are generated when map
 #'   markers are clicked.
-#' @param screen_width Retained for compatibility; popup dimensions are
-#'   selected when a marker is clicked.
+#' @param screen_width Retained for compatibility; plot popups resize to the map.
 #' @importFrom leaflet clearGroup addCircleMarkers popupOptions pathOptions colorBin addLegend showGroup
 #' @importFrom RColorBrewer brewer.pal
 addARMIMarkers <- function(mapProxy, map_data, popup_data, screen_width) {
