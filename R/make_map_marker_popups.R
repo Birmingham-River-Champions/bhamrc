@@ -171,3 +171,52 @@ map_plot_popup <- function(plot, width = 600, height = 350) {
         alt = "Survey observations over time"
     ))
 }
+
+#' Select partner observations for a map plot
+#'
+#' @param data Site observation data with organisation and coordinate columns.
+#' @param marker The matched map marker.
+#' @return Matching partner observations, or the marker's observations if no
+#'   partner has sampled the site. Returns no rows if the marker has no data.
+#' @noRd
+preferred_map_plot_data <- function(data, marker) {
+    marker_data <- marker_observations(data, marker)
+    if (nrow(marker_data) == 0L) {
+        return(marker_data)
+    }
+
+    site_data <- data[which(
+        data$sampling_site == marker$sampling_site[[1]] &
+            map_marker_coordinates_match(data$LAT, marker$LAT[[1]]) &
+            map_marker_coordinates_match(data$LONG, marker$LONG[[1]])
+    ), , drop = FALSE]
+    partner <- !is.na(site_data$organisation) &
+        nzchar(site_data$organisation) &
+        site_data$organisation != "BRC project team"
+    if (any(partner)) site_data[partner, , drop = FALSE] else marker_data
+}
+
+#' Format sampling organisations for a plot title
+#'
+#' @param organisations Names of the organisations whose observations are shown.
+#' @return A character string listing the organisations.
+#' @noRd
+format_sampling_organisations <- function(organisations) {
+    organisations <- sort(unique(organisations))
+    organisations <- ifelse(
+        organisations %in% c(
+            "Hall Green's Keepin' It Clean",
+            "Birmingham Conservation Society"
+        ),
+        organisations,
+        paste("the", organisations)
+    )
+    if (length(organisations) == 1L) {
+        return(organisations)
+    }
+    paste(
+        paste(organisations[-length(organisations)], collapse = ", "),
+        organisations[[length(organisations)]],
+        sep = " and "
+    )
+}
