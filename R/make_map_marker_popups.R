@@ -10,12 +10,11 @@
 #' @param title_wrap_width Maximum character width for the wrapped title.
 #' @param width Popup plot width in pixels.
 #' @param height Popup plot height in pixels.
-#' @return A Leaflet popup graph widget.
+#' @return HTML containing an SVG image for a Leaflet popup.
 #' @importFrom ggplot2 aes element_text geom_point ggplot ggtitle
 #' @importFrom ggplot2 scale_fill_manual scale_x_date scale_y_continuous theme theme_minimal xlab ylab
 #' @importFrom RColorBrewer brewer.pal
 #' @importFrom stringr str_wrap
-#' @importFrom leafpop popupGraph
 #' @keywords internal
 #' @noRd
 # These plot builders are based on the popup plots in the performance branch;
@@ -72,9 +71,8 @@ make_armi_popup <- function(
             str_wrap(title_text, width = title_wrap_width)
         )
 
-    popupGraph(
+    map_plot_popup(
         plot,
-        type = "png",
         width = width,
         height = height
     )
@@ -92,7 +90,7 @@ make_armi_popup <- function(
 #' @param title_wrap_width Maximum character width for the wrapped title.
 #' @param width Popup plot width in pixels.
 #' @param height Popup plot height in pixels.
-#' @return A Leaflet popup graph widget.
+#' @return HTML containing an SVG image for a Leaflet popup.
 #' @keywords internal
 #' @noRd
 make_riverflySpecies_popup <- function(
@@ -151,10 +149,25 @@ make_riverflySpecies_popup <- function(
             str_wrap(title_text, width = title_wrap_width)
         )
 
-    popupGraph(
+    map_plot_popup(
         plot,
-        type = "png",
         width = width,
         height = height
     )
+}
+
+map_plot_popup <- function(plot, width = 600, height = 350) {
+    file <- tempfile(fileext = ".svg")
+    on.exit(unlink(file), add = TRUE)
+    svglite::svglite(file, width = width / 72, height = height / 72)
+    tryCatch(
+        print(plot),
+        finally = grDevices::dev.off()
+    )
+    as.character(shiny::tags$img(
+        src = base64enc::dataURI(file = file, mime = "image/svg+xml"),
+        width = width,
+        height = height,
+        alt = "Survey observations over time"
+    ))
 }

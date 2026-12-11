@@ -3,13 +3,13 @@
 #' @param mapProxy A leaflet map proxy object.
 #' @param wq_data A list containing two data frames: all observations and recent averages.
 #' @param wq_data_recent A data frame containing recent average water quality data for generating the ggplot graphs.
-#' @param input Shiny input object for reactive inputs.
+#' @param metric The selected water chemistry reading type.
+#' @param screen_width Retained for compatibility; plot popups resize to the map.
 #' @description This function adds water quality markers to a Leaflet map proxy with popups containing ggplot graphs.
 #' @importFrom leaflet clearPopups clearGroup addCircleMarkers popupOptions pathOptions colorBin addLegend addPopups
 #' @importFrom RColorBrewer brewer.pal
 #' @importFrom ggplot2 ggplot aes geom_point theme_minimal scale_fill_brewer xlab ylab scale_x_date theme element_text ggtitle coord_cartesian
 #' @importFrom stringr str_wrap
-#' @importFrom leafpop popupGraph
 addWaterQualityMarkers <- function(
     mapProxy,
     wq_data_recent,
@@ -125,25 +125,8 @@ addWaterQualityMarkers <- function(
             return(p)
         }
 
-        # Adjust plot size based on screen width
-        if (!is.null(screen_width)) {
-            if (screen_width <= 480) {
-                # For small screens like iPhones
-                popup_width <- 300
-                popup_height <- 250
-            } else if (screen_width <= 768) {
-                # For tablets
-                popup_width <- 400
-                popup_height <- 275
-            } else {
-                # For larger screens
-                popup_width <- 600
-                popup_height <- 350
-            }
-        } else {
-            popup_width <- 600
-            popup_height <- 350
-        }
+        popup_width <- 600
+        popup_height <- 350
         # Loop through recent averaged data to create point popups
         plots <- lapply(1:nrow(wq_data_recent_map), function(i) {
             plotPopups(i, popup_width)
@@ -162,10 +145,12 @@ addWaterQualityMarkers <- function(
                 fill = TRUE,
                 fillOpacity = 1,
                 group = "Water Quality points",
-                popup = popupGraph(
-                    plots,
-                    width = popup_width,
-                    height = popup_height
+                popup = lapply(plots, map_plot_popup,
+                    width = popup_width, height = popup_height
+                ),
+                popupOptions = popupOptions(
+                    maxWidth = 10000,
+                    className = "plot-popup"
                 )
             ) |>
             addLegend(
