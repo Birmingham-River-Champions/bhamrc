@@ -549,11 +549,19 @@
   width: 100% !important;
   height: calc(100vh - 500px);
   height: calc(100dvh - 500px);
-  min-height: 250px;
+  min-height: 400px;
+  container-type: size;
 }
 
 .leaflet-map-container > .shiny-html-output {
   height: 100% !important;
+}
+
+.plot-popup .leaflet-popup-content img {
+  display: block;
+  /* Leave room for Leaflet's popup margins, close button and tip. */
+  width: min(max(600px, 60vw), max(0px, calc(100cqw - 50px)), max(0px, calc((100cqh - 85px) * 12 / 7)));
+  height: auto;
 }
 
 /* Styles for the leaflet popup close button */
