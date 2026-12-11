@@ -5,8 +5,7 @@
 #' @param popup_data Retained for compatibility; plots are generated when map
 #'   markers are clicked.
 #' @param taxaType The specific Urban Riverfly species to filter and plot.
-#' @param screen_width Retained for compatibility; popup dimensions are
-#'   selected when a marker is clicked.
+#' @param screen_width Retained for compatibility; plot popups resize to the map.
 #' @importFrom leaflet clearPopups clearGroup addCircleMarkers popupOptions
 #' pathOptions colorFactor
 #' @importFrom RColorBrewer brewer.pal
