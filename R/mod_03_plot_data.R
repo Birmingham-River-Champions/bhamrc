@@ -141,7 +141,17 @@ mod_03_plot_data_server <- function(id) {
       ) |>
         htmlwidgets::onRender(
           "function(el, x) {
-          L.control.zoom({ position: 'bottomright' }).addTo(this)
+          L.control.zoom({ position: 'bottomright' }).addTo(this);
+          var popup = null;
+          this.on('popupopen', function(event) { popup = event.popup; });
+          this.on('popupclose', function(event) {
+            if (popup === event.popup) popup = null;
+          });
+          this.on('resize', function() {
+            if (popup && popup.options.className === 'plot-popup') {
+              popup.update();
+            }
+          });
       }"
         ) |>
         addProviderTiles(providers$OpenStreetMap) |>
@@ -155,7 +165,6 @@ mod_03_plot_data_server <- function(id) {
     selected_other_species <- reactive(input$otherSpecies)
     selected_invasive_type <- reactive(input$invasiveType)
     selected_reading_type <- reactive(input$readingType)
-    screen_width <- reactive(input$screen_width)
 
     # Update the map with appropriate data
     updateMap <- function(input, output, session) {
@@ -171,7 +180,7 @@ mod_03_plot_data_server <- function(id) {
             addARMIMarkers(
               map_data = riverflyARMIMap,
               popup_data = Riverfly_ARMI_Popups,
-              screen_width = screen_width()
+              screen_width = NULL
             ) |>
             showGroup("ARMI points")
         } else if (selected_riverfly() == "Urban Riverfly species") {
@@ -189,7 +198,7 @@ mod_03_plot_data_server <- function(id) {
               popup_data = riverfly_species_popups,
               map_data = Riverfly_Species_Plot_Recent[[selectedTaxa]],
               selectedTaxa,
-              screen_width()
+              screen_width = NULL
             ) |>
             showGroup("Riverfly points")
         } else if (selected_riverfly() == "Other species") {
@@ -232,7 +241,7 @@ mod_03_plot_data_server <- function(id) {
             wq_data = wq_data,
             wq_data_recent = wq_Recent_Map,
             metric = selected_reading_type(),
-            screen_width = screen_width()
+            screen_width = NULL
           )
 
         mapProxy |>
@@ -279,21 +288,8 @@ mod_03_plot_data_server <- function(id) {
           selected_metric() == "Urban Riverfly" &&
             selected_riverfly() %in% c("ARMI", "Urban Riverfly species")
         ) {
-          # Preserve the popup sizing used by the existing map plots.
-          dimensions <- if (!is.null(screen_width()) && screen_width() <= 480) {
-            c(width = 300, height = 250)
-          } else if (!is.null(screen_width()) && screen_width() <= 768) {
-            c(width = 400, height = 275)
-          } else {
-            c(width = 600, height = 350)
-          }
-          title_wrap_width <- if (dimensions[["width"]] <= 300) {
-            37
-          } else if (dimensions[["width"]] <= 450) {
-            50
-          } else {
-            75
-          }
+          dimensions <- c(width = 600, height = 350)
+          title_wrap_width <- 75
           if (selected_riverfly() == "ARMI") {
             # ARMI marker rows hold site IDs; the full dated observations are
             # already split by site in Riverfly_ARMI_Popups.
@@ -406,7 +402,13 @@ mod_03_plot_data_server <- function(id) {
           # shown at the marker's coordinates.
           leafletProxy("map") |>
             leaflet::clearPopups() |>
-            leaflet::addPopups(lng = click$lng, lat = click$lat, popup = popup)
+            leaflet::addPopups(
+              lng = click$lng, lat = click$lat, popup = popup,
+              options = leaflet::popupOptions(
+                maxWidth = 10000,
+                className = "plot-popup"
+              )
+            )
         }
       },
       ignoreInit = TRUE
