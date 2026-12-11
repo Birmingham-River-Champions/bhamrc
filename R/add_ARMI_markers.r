@@ -29,9 +29,7 @@ addARMIMarkers <- function(mapProxy, map_data, popup_data, screen_width) {
     if (!is.null(map_data) && nrow(map_data) > 0) {
         mapProxy |>
             addCircleMarkers(
-                # Keep IDs aligned with map_data rows so the click handler can
-                # resolve a marker back to its site's full ARMI time series.
-                layerId = ~ seq_len(nrow(map_data)),
+                layerId = map_marker_ids(map_data, "ARMI"),
                 data = map_data,
                 lng = ~LONG,
                 lat = ~LAT,

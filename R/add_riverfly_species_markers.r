@@ -55,9 +55,9 @@ addRiverflySpeciesMarkers <- function(
         # Add markers to the map using riverflyspeciesData_Recent_Map for points
         mapProxy |>
             addCircleMarkers(
-                # IDs index the NA-filtered data actually plotted, which is
-                # also the row order used to resolve clicks in the server.
-                layerId = ~ seq_len(nrow(riverflyspeciesData_Recent_Map)),
+                layerId = map_marker_ids(
+                    riverflyspeciesData_Recent_Map, "species", taxaType
+                ),
                 data = riverflyspeciesData_Recent_Map,
                 lng = ~LONG,
                 lat = ~LAT,
