@@ -5,7 +5,7 @@
 setup_google_sheets_auth <- function() {
     path <- system.file(
         "extdata",
-        "birminghamriverchampions-0baea860f08f.json",
+        "birminghamriverchampions-db5399f61d80.json",
         package = "bhamrc"
     )
 
