@@ -22,6 +22,7 @@ Imports:
     googlesheets4,
     hms,
     htmlwidgets,
+    jsonlite,
     leaflet,
     leafpop,
     lubridate,
@@ -35,6 +36,7 @@ Imports:
     shiny,
     shinyjs,
     stringr,
+    svglite,
     tidyr,
     writexl,
     yaml
@@ -46,4 +48,4 @@ Config/testthat/edition: 3
 Language: en-US
 Depends: 
     R (>= 4.1)
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

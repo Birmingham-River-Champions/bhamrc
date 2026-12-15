@@ -1,23 +1,21 @@
 .onLoad <- function(libname, pkgname) {
     options(bhamrc.dbname = "data.sqlite")
+}
 
+setup_google_sheets_auth <- function() {
     path <- system.file(
         "extdata",
-        "birminghamriverchampions-db5399f61d80.json",
+        "birminghamriverchampions-0baea860f08f.json",
         package = "bhamrc"
     )
 
-    googlesheets4::gs4_auth(
-        path = path
-    )
-
-    if (!nzchar(path)) {
-        stop("Could not locate 'bhamrc' package or its extdata folder")
-    } else if (!file.exists(path)) {
-        stop("Package found, but the credentials file is missing: ", path)
+    if (nzchar(path) && file.exists(path)) {
+        googlesheets4::gs4_auth(path = path)
     } else {
-        message("Credentials file found.")
+        warning(
+            "Google service-account credentials not found in 'inst/extdata/'; ",
+            "falling back to default googlesheets4 authentication."
+        )
+        googlesheets4::gs4_auth()
     }
-
-    turn_newsheet_into_db()
 }
