@@ -62,10 +62,6 @@ jobs:
             any::htmltools
           needs: coverage
 
-      # Remove this entire step if the package never needs Quarto
-      - name: Install Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
-
       - name: Calculate test coverage
         shell: Rscript {0}
         run: |
