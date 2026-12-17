@@ -1,4 +1,8 @@
 options(bhamrc.dbname = "data.sqlite")
 
-# Initialize and populate db when package is loaded
-turn_gsheets_into_db()
+googlesheets4::gs4_auth(path = system.file(
+  "extdata",
+  "birminghamriverchampions-db5399f61d80.json",
+  package = "bhamrc"
+))
+turn_newsheet_into_db()
