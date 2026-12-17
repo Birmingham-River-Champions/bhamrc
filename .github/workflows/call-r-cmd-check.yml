@@ -1,94 +1,104 @@
-# Derived from the r-lib/actions and ghactions4r R CMD check workflows.
-name: R-CMD-check
-
+# based on https://github.com/nmfs-ost/ghactions4r/blob/main/.github/workflows/r-cmd-check.yml
 on:
   push:
     branches:
       - dev
-  workflow_dispatch:
 
-permissions:
-  contents: read
+# no permissions are needed by the default github token for this workflow to 
+# run, so don't pass any.
+# https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token
+permissions: {}
 
+# Cancel runs happening simultaneously on the same branch.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+name: R-CMD-check
 jobs:
+  matrix_prep:
+  # Determine the build matrix (OS and versions of R)
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        repository: 'nmfs-ost/ghactions4r'
+        ref: 'main'
+    - name: check path
+      run: |
+        ls -r
+        pwd
+    - id: set-matrix
+      run: |
+       
+        JSON=$(cat ./github/matrix_includes_standard.json)
+
+        # note: if users were inputting the $JSON info, would want to 
+        # randomize the delimiter. See 
+        # https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#multiline-strings
+        echo 'matrix<<EOF' >> $GITHUB_OUTPUT
+        echo "$JSON">> $GITHUB_OUTPUT
+        echo 'EOF' >> $GITHUB_OUTPUT
+
   R-CMD-check:
-    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
-    runs-on: ${{ matrix.config.os }}
+    needs: matrix_prep
+    runs-on: ${{matrix.config.os }}
     timeout-minutes: 360
+
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
 
     strategy:
       fail-fast: false
       matrix:
-        config:
-          - { os: ubuntu-latest, r: release }
-          - { os: ubuntu-latest, r: devel, http-user-agent: release }
-          - { os: macos-latest, r: release }
-          - { os: windows-latest, r: release }
-
+        config: ${{ fromJson(needs.matrix_prep.outputs.matrix) }}
     env:
-      GITHUB_PAT: ${{ github.token }}
-      R_KEEP_PKG_SOURCE: yes
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
-      DEPLOY_URL: ${{ secrets.DEV_URL }}
-      GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
-      GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/inst/extdata/birminghamriverchampions-db5399f61d80.json
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      - uses: actions/checkout@v6
 
-      - name: Validate required secrets
-        shell: Rscript {0}
+      - name: Check secrets exist
         run: |
-          required <- c("DEPLOY_URL", "GOOGLE_CREDENTIALS_JSON")
-          missing <- required[!nzchar(Sys.getenv(required))]
+          echo "URL length: ${#DEPLOY_URL}"
+          echo "GOOGLE_CREDENTIALS_JSON length: ${#GOOGLE_CREDENTIALS_JSON}"
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          DEPLOY_URL: ${{ github.ref == 'refs/heads/main' && secrets.MAIN_URL || secrets.DEV_URL }}
 
-          if (length(missing)) {
-            stop(
-              "Missing or empty GitHub Actions secrets: ",
-              paste(missing, collapse = ", ")
-            )
-          }
-
-      - name: Set up R
-        uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ matrix.config.r }}
-          http-user-agent: ${{ matrix.config.http-user-agent }}
-          use-public-rspm: true
 
-      - name: Set up Pandoc
-        uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-pandoc@v2
 
-      - name: Install R package dependencies
-        uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
           needs: check
 
-      # These files are created only for the duration of the check. The cleanup
-      # step removes them from both the source tree and check output.
-      - name: Create runtime configuration files
+      - name: Create credentials files
         shell: Rscript {0}
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          DEPLOY_URL: ${{ secrets.DEV_URL }}
         run: |
+
+          print(getwd())
+
+          print(list.dirs())
+
+          print(list.files())
+
           dir.create("inst/extdata", recursive = TRUE, showWarnings = FALSE)
 
-          writeLines(
-            Sys.getenv("DEPLOY_URL"),
-            "inst/extdata/google_url.txt",
-            useBytes = TRUE
-          )
-
+          writeLines(Sys.getenv("DEPLOY_URL"), "inst/extdata/google_url.txt")
           writeLines(
             Sys.getenv("GOOGLE_CREDENTIALS_JSON"),
-            "inst/extdata/birminghamriverchampions-db5399f61d80.json",
-            useBytes = TRUE
+            "inst/extdata/birminghamriverchampions-db5399f61d80.json"
           )
 
       - name: Run R CMD check
@@ -110,37 +120,12 @@ jobs:
 
       - name: Show testthat output
         if: always()
+        run: find check -name 'testthat.Rout*' -exec cat '{}' \; || true
         shell: bash
-        run: find check -name 'testthat.Rout*' -exec cat '{}' \; 2>/dev/null || true
 
-      # Prevent credentials and the deployment URL from being retained in a
-      # failed-check artifact. This runs even when R CMD check fails.
-      - name: Remove runtime configuration from source and check output
-        if: always()
-        shell: Rscript {0}
-        run: |
-          sensitive_names <- c(
-            "birminghamriverchampions-db5399f61d80.json",
-            "google_url.txt"
-          )
-
-          roots <- c("inst", "check")
-          for (root in roots[file.exists(roots)]) {
-            paths <- list.files(
-              root,
-              recursive = TRUE,
-              full.names = TRUE,
-              all.files = TRUE,
-              include.dirs = FALSE
-            )
-            unlink(paths[basename(paths) %in% sensitive_names], force = TRUE)
-          }
-
-      - name: Upload failed check results
+      - name: Upload check results
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@main
         with:
-          name: ${{ runner.os }}-r-${{ matrix.config.r }}-results
+          name: ${{ runner.os }}-r${{ matrix.config.r }}-results
           path: check
-          if-no-files-found: ignore
-          retention-days: 7
