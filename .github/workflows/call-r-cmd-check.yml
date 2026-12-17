@@ -116,7 +116,15 @@ jobs:
             Sys.getenv("GOOGLE_CREDENTIALS_JSON"),
             "inst/extdata/birminghamriverchampions-db5399f61d80.json"
           )
-          
+
+          path <- system.file(
+                  "extdata",
+                  "birminghamriverchampions-db5399f61d80.json",
+                  package = "bhamrc"
+              )
+
+          print(path)
+
           options(crayon.enabled = TRUE)
           Sys.setenv(
             `_R_CHECK_FORCE_SUGGESTS_` = "false",
