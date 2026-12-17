@@ -104,7 +104,19 @@ jobs:
       - name: Run R CMD check
         id: rcmdcheck
         shell: Rscript {0}
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          DEPLOY_URL: ${{ secrets.DEV_URL }}
         run: |
+
+          dir.create("inst/extdata", recursive = TRUE, showWarnings = FALSE)
+
+          writeLines(Sys.getenv("DEPLOY_URL"), "inst/extdata/google_url.txt")
+          writeLines(
+            Sys.getenv("GOOGLE_CREDENTIALS_JSON"),
+            "inst/extdata/birminghamriverchampions-db5399f61d80.json"
+          )
+          
           options(crayon.enabled = TRUE)
           Sys.setenv(
             `_R_CHECK_FORCE_SUGGESTS_` = "false",
