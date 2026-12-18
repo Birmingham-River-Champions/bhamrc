@@ -14,6 +14,15 @@ run_app <- function(
   uiPattern = "/",
   ...
 ) {
+  user_on_start <- onStart
+  onStart <- function() {
+    setup_google_sheets_auth()
+    turn_newsheet_into_db()
+    if (!is.null(user_on_start)) {
+      user_on_start()
+    }
+  }
+
   with_golem_options(
     app = shinyApp(
       ui = app_ui,

@@ -6,109 +6,126 @@ export(run_app)
 import(RSQLite)
 import(bslib)
 import(shiny)
-importFrom(DBI,dbConnect)
-importFrom(DBI,dbDisconnect)
-importFrom(DBI,dbExecute)
-importFrom(DBI,dbExistsTable)
-importFrom(DBI,dbGetQuery)
-importFrom(DBI,dbReadTable)
-importFrom(DBI,dbWriteTable)
-importFrom(DT,DTOutput)
-importFrom(DT,renderDT)
+importFrom(DBI,
+  dbConnect,
+  dbDisconnect,
+  dbExecute,
+  dbExistsTable,
+  dbGetQuery,
+  dbReadTable,
+  dbWriteTable
+)
+importFrom(DT,
+  DTOutput,
+  renderDT
+)
 importFrom(RColorBrewer,brewer.pal)
 importFrom(RSQLite,SQLite)
-importFrom(bslib,accordion)
-importFrom(bslib,accordion_panel)
-importFrom(dplyr,across)
-importFrom(dplyr,all_of)
-importFrom(dplyr,arrange)
-importFrom(dplyr,bind_cols)
-importFrom(dplyr,c_across)
-importFrom(dplyr,case_when)
-importFrom(dplyr,contains)
-importFrom(dplyr,distinct)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,join_by)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,mutate_at)
-importFrom(dplyr,rename)
-importFrom(dplyr,rename_with)
-importFrom(dplyr,rowwise)
-importFrom(dplyr,select)
-importFrom(dplyr,slice_head)
-importFrom(dplyr,summarise)
-importFrom(dplyr,summarise_all)
-importFrom(dplyr,ungroup)
-importFrom(dplyr,vars)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,coord_cartesian)
-importFrom(ggplot2,element_text)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,ggtitle)
-importFrom(ggplot2,scale_fill_brewer)
-importFrom(ggplot2,scale_fill_manual)
-importFrom(ggplot2,scale_x_date)
-importFrom(ggplot2,scale_y_continuous)
-importFrom(ggplot2,theme)
-importFrom(ggplot2,theme_minimal)
-importFrom(ggplot2,xlab)
-importFrom(ggplot2,ylab)
-importFrom(golem,activate_js)
-importFrom(golem,add_resource_path)
-importFrom(golem,bundle_resources)
-importFrom(golem,favicon)
-importFrom(golem,with_golem_options)
-importFrom(googlesheets4,gs4_auth)
-importFrom(googlesheets4,gs4_deauth)
+importFrom(bslib,
+  accordion,
+  accordion_panel
+)
+importFrom(dplyr,
+  across,
+  all_of,
+  arrange,
+  bind_cols,
+  c_across,
+  case_when,
+  contains,
+  distinct,
+  filter,
+  group_by,
+  join_by,
+  left_join,
+  mutate,
+  mutate_at,
+  rename,
+  rename_with,
+  rowwise,
+  select,
+  slice_head,
+  summarise,
+  summarise_all,
+  ungroup,
+  vars
+)
+importFrom(ggplot2,
+  aes,
+  coord_cartesian,
+  element_text,
+  geom_point,
+  ggplot,
+  ggtitle,
+  scale_fill_brewer,
+  scale_fill_manual,
+  scale_x_date,
+  scale_y_continuous,
+  theme,
+  theme_minimal,
+  xlab,
+  ylab
+)
+importFrom(golem,
+  activate_js,
+  add_resource_path,
+  bundle_resources,
+  favicon,
+  with_golem_options
+)
 importFrom(googlesheets4,read_sheet)
-importFrom(leaflet,addCircleMarkers)
-importFrom(leaflet,addLayersControl)
-importFrom(leaflet,addLegend)
-importFrom(leaflet,addPolygons)
-importFrom(leaflet,addPolylines)
-importFrom(leaflet,addPopups)
-importFrom(leaflet,addProviderTiles)
-importFrom(leaflet,clearControls)
-importFrom(leaflet,clearGroup)
-importFrom(leaflet,clearMarkers)
-importFrom(leaflet,clearPopups)
-importFrom(leaflet,colorBin)
-importFrom(leaflet,colorFactor)
-importFrom(leaflet,hideGroup)
-importFrom(leaflet,highlightOptions)
-importFrom(leaflet,labelOptions)
-importFrom(leaflet,layersControlOptions)
-importFrom(leaflet,leaflet)
-importFrom(leaflet,leafletOptions)
-importFrom(leaflet,leafletProxy)
-importFrom(leaflet,pathOptions)
-importFrom(leaflet,popupOptions)
-importFrom(leaflet,providers)
-importFrom(leaflet,renderLeaflet)
-importFrom(leaflet,setView)
-importFrom(leaflet,showGroup)
-importFrom(leafpop,popupGraph)
-importFrom(lubridate,dmy)
-importFrom(lubridate,years)
+importFrom(leaflet,
+  addCircleMarkers,
+  addLayersControl,
+  addLegend,
+  addPolygons,
+  addPolylines,
+  addPopups,
+  addProviderTiles,
+  clearControls,
+  clearGroup,
+  clearMarkers,
+  clearPopups,
+  colorBin,
+  colorFactor,
+  hideGroup,
+  highlightOptions,
+  labelOptions,
+  layersControlOptions,
+  leaflet,
+  leafletOptions,
+  leafletProxy,
+  pathOptions,
+  popupOptions,
+  providers,
+  renderLeaflet,
+  setView,
+  showGroup
+)
+importFrom(lubridate,
+  dmy,
+  years
+)
 importFrom(purrr,map)
-importFrom(sf,st_as_sf)
-importFrom(sf,st_coordinates)
-importFrom(sf,st_read)
-importFrom(sf,st_transform)
-importFrom(sf,st_zm)
-importFrom(shiny,HTML)
-importFrom(shiny,NS)
-importFrom(shiny,shinyApp)
-importFrom(shiny,tagAppendAttributes)
-importFrom(shiny,tagList)
-importFrom(shiny,tags)
-importFrom(stats,setNames)
+importFrom(sf,
+  st_as_sf,
+  st_coordinates,
+  st_read,
+  st_transform,
+  st_zm
+)
+importFrom(shiny,
+  HTML,
+  NS,
+  shinyApp,
+  tagAppendAttributes,
+  tagList,
+  tags
+)
 importFrom(stringr,str_wrap)
-importFrom(tidyr,drop_na)
-importFrom(tidyr,pivot_longer)
+importFrom(tidyr,
+  drop_na,
+  pivot_longer
+)
 importFrom(writexl,write_xlsx)
 importFrom(yaml,read_yaml)

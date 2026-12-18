@@ -53,7 +53,7 @@
 }
 
 .title-panel img.BLOSSOM-logo {
-  height: 75px;
+  height: 80px;
   /* Slightly smaller size for the BLOSSOM logo */
 }
 
@@ -547,31 +547,21 @@
 /* Styles for the Leaflet map */
 .leaflet-map-container {
   width: 100% !important;
-  /* Ensure the map takes full width on all screens */
+  height: calc(100vh - 500px);
+  height: calc(100dvh - 500px);
+  min-height: 400px;
+  container-type: size;
 }
 
-@media (max-width: 480px) {
-  .ggplot-container {
-    width: 25px !important;
-    /* Adjust width for phones */
-    margin: 0 auto !important;
-    /* Center the plot */
-  }
+.leaflet-map-container > .shiny-html-output {
+  height: 100% !important;
 }
 
-/* Responsive plot container for ggplot outputs */
-.ggplot-container {
-  width: 100%;
-  /* Ensure full width for larger screens */
-}
-
-@media (max-width: 480px) {
-  .ggplot-container {
-    width: 60% !important;
-    /* Adjust width for phones */
-    margin: 0 auto !important;
-    /* Center the plot */
-  }
+.plot-popup .leaflet-popup-content img {
+  display: block;
+  /* Leave room for Leaflet's popup margins, close button and tip. */
+  width: min(max(600px, 60vw), max(0px, calc(100cqw - 50px)), max(0px, calc((100cqh - 85px) * 12 / 7)));
+  height: auto;
 }
 
 /* Styles for the leaflet popup close button */
@@ -660,4 +650,16 @@
 .selectize-dropdown-content .active {
   background: #2196f3 !important;
   color: white !important;
+}
+
+.hide-dt-search .dataTables_filter {
+  display: none !important;
+}
+.hide-dt-search .dataTables_wrapper > .row:first-child {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.hide-dt-search table.dataTable th {
+  white-space: nowrap;
 }

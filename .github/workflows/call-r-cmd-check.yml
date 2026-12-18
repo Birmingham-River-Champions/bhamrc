@@ -101,10 +101,43 @@ jobs:
             "inst/extdata/birminghamriverchampions-db5399f61d80.json"
           )
 
-      - uses: r-lib/actions/check-r-package@v2
-        with:
-          upload-snapshots: true
-          error-on: '"error"'
+      - name: Run R CMD check
+        id: rcmdcheck
+        shell: Rscript {0}
+        env:
+          R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          DEPLOY_URL: ${{ secrets.DEV_URL }}
+        run: |
+
+          dir.create("inst/extdata", recursive = TRUE, showWarnings = FALSE)
+
+          writeLines(Sys.getenv("DEPLOY_URL"), "inst/extdata/google_url.txt")
+          writeLines(
+            Sys.getenv("GOOGLE_CREDENTIALS_JSON"),
+            "inst/extdata/birminghamriverchampions-db5399f61d80.json"
+          )
+
+          path <- system.file(
+                  "extdata",
+                  "birminghamriverchampions-db5399f61d80.json",
+                  package = "bhamrc"
+              )
+
+          print(path)
+
+          options(crayon.enabled = TRUE)
+          Sys.setenv(
+            `_R_CHECK_FORCE_SUGGESTS_` = "false",
+            `_R_CHECK_CRAN_INCOMING_` = "false"
+          )
+
+          rcmdcheck::rcmdcheck(
+            args = c("--no-manual", "--as-cran"),
+            build_args = character(),
+            error_on = "error",
+            check_dir = "check"
+          )
 
       - name: Show testthat output
         if: always()
