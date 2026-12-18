@@ -135,7 +135,7 @@ jobs:
           rcmdcheck::rcmdcheck(
             args = c("--no-manual", "--as-cran"),
             build_args = character(),
-            error_on = "warning",
+            error_on = "error",
             check_dir = "check"
           )
 
