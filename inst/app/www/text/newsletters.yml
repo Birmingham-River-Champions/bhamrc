@@ -1,4 +1,9 @@
 newsletters:
+  - image_src: "www/images/November 26 newsletter image cover.png"
+    image_alt: "An annotated pie chart showing the proportion of "low", "medium" and "high" nitrate pollution levels based on samples collected in the Birmingham River Champions project.
+    title: "November 2026"
+    description: "This newsletter provides an overview of some of the water chemistry results we've been finding across the city, as well as upcoming community events and details on a recent publication on outfall pollution led by our project lead."
+    url: "www/forms/ARMI scores BRC summary November 2026.pdf"
   - image_src: "www/images/ARMI health schematic image.png"
     image_alt: "A schematic image indicating that pollution sensitive and tolerant species can reflect healthier and more degraded river ecosystems, respectively"
     title: "October (bonus) 2026"
