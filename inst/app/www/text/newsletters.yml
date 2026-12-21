@@ -5,7 +5,7 @@ newsletters:
     description: "This festive newsletter gives a roundup of recent events, including a community workshop on outfall pollution followed by a coffee morning."
     url: "www/forms/BRC summary December 2026.pdf"
   - image_src: "www/images/November 26 newsletter image cover.png"
-    image_alt: "An annotated pie chart showing the proportion of "low", "medium" and "high" nitrate pollution levels based on samples collected in the Birmingham River Champions project.
+    image_alt: "An annotated pie chart showing the proportion of 'low', 'medium' and 'high' nitrate pollution levels based on samples collected in the Birmingham River Champions project."
     title: "November 2026"
     description: "This newsletter provides an overview of some of the water chemistry results we've been finding across the city, as well as upcoming community events and details on a recent publication on outfall pollution led by our project lead."
     url: "www/forms/BRC summary November 2026.pdf"
@@ -69,3 +69,4 @@ newsletters:
     title: "June 2024"
     description: "The first newsletter published which summarised initial progress on the number of groups / individuals involved in the project, as well as some early Urban Riverfly data."
     url: "www/forms/BRC Newsletter June 2024 Updated.pdf"
+    
